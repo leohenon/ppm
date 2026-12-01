@@ -26,6 +26,10 @@ function resources(resolved: ResolvedPaths | undefined, source: string) {
 	});
 }
 
+export function installedNames(packages: { source: string; name: string }[]) {
+	return new Set(packages.flatMap(({ source, name }) => [name, ...(source.startsWith("npm:") ? source.slice(4).trim().match(/^@?[^@]+/) ?? [] : [])]).filter(Boolean));
+}
+
 export function summary(stdout: string) {
 	const lines = stdout.split("\n").map(display).filter(Boolean);
 	const closing = lines.at(-1) ?? "";
@@ -59,7 +63,7 @@ export default function (pi: ExtensionAPI) {
 				const packages = configured.map((pkg, i) => {
 					const source = pkg.source.trim();
 					const kind: PackageRow["kind"] = source.startsWith("npm:") ? "npm" : /^(git:|(?:https?|ssh):\/\/)/.test(source) ? "Git" : "Local";
-					let manifest: { description?: unknown; version?: unknown } = {};
+					let manifest: { name?: unknown; description?: unknown; version?: unknown } = {};
 					try {
 						if (pkg.installedPath) manifest = JSON.parse(readFileSync(join(pkg.installedPath, "package.json"), "utf8")) ?? {};
 					} catch {
@@ -68,7 +72,7 @@ export default function (pi: ExtensionAPI) {
 					const on = counts.reduce((sum, count) => sum + count.on, 0);
 					const total = counts.reduce((sum, count) => sum + count.total, 0);
 					return {
-						source, kind, path: pkg.installedPath,
+						source, kind, path: pkg.installedPath, name: typeof manifest.name === "string" ? manifest.name : "",
 						label: `${i + 1}. ${display(source)}`,
 						row: {
 							name: display(source.replace(/^(npm|git):/, "")), source: display(source), kind,
@@ -97,7 +101,7 @@ export default function (pi: ExtensionAPI) {
 					return "newer version";
 				};
 
-				const installed = new Set(packages.flatMap((pkg) => pkg.kind === "npm" ? pkg.source.slice(4).trim().match(/^@?[^@]+/) ?? [] : []));
+				const installed = installedNames(packages);
 
 				let request: PaletteRequest | undefined;
 				if (ctx.mode === "tui") {

@@ -3,7 +3,7 @@ import { stripVTControlCharacters } from "node:util";
 import type { ExtensionAPI, Theme } from "@earendil-works/pi-coding-agent";
 import { visibleWidth } from "@earendil-works/pi-tui";
 import { gitSource, parseCatalog, searchCatalog } from "./catalog.ts";
-import { summary } from "./ppm.ts";
+import { installedNames, summary } from "./ppm.ts";
 import { PackagePalette, type CatalogSearch, type PackageRow, type PaletteRequest } from "./palette.ts";
 
 const ESC = "\x1b";
@@ -299,6 +299,11 @@ async function selftest() {
 	assert.equal(parseCatalog(page, 100).next, 150);
 	assert.equal(parseCatalog(page, 100, "fine").next, 150);
 	assert.equal(parseCatalog(page, 100, "zzz").next, undefined);
+
+	assert.deepEqual([...installedNames([
+		{ source: "npm:@scope/a@1.2.3", name: "@scope/a" }, { source: "npm:b", name: "" }, { source: "git:github.com/owner/fork", name: "c" },
+		{ source: "../local", name: "d" }, { source: "git:github.com/owner/skills", name: "" },
+	])].sort(), ["@scope/a", "b", "c", "d"]);
 
 	assert.deepEqual(summary("Installing npm:x...\nadded 3 packages in 2s\nInstalled npm:x\n"), { text: "Installed npm:x", changed: true });
 	assert.deepEqual(summary("Updating a...\nHEAD is now at 2c60614 Sync\nUpdated 2 packages:\n  npm:x 1.0.0 -> 1.1.0\n  git:h/o/r fb7a22c -> 2c60614\n"),
