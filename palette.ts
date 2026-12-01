@@ -189,7 +189,10 @@ export class PackagePalette implements Component, Focusable {
 			if (this.mode === "details" && key("u") && this.target?.update) {
 				return this.done({ action: "update", index: this.rows.indexOf(this.target) });
 			}
-			if (key("escape") || (this.mode === "help" ? helpKey : key("d", "return"))) this.mode = "list";
+			if (this.mode === "details" && key("i") && this.target?.installed === false) {
+				this.pending = { action: "install", source: this.target.source };
+				this.mode = "confirm";
+			} else if (key("escape") || (this.mode === "help" ? helpKey : key("d", "return"))) this.mode = "list";
 			else if (key("down", "j")) this.panelScroll++;
 			else if (key("up", "k")) this.panelScroll = Math.max(0, this.panelScroll - 1);
 			else return;
@@ -348,6 +351,8 @@ export class PackagePalette implements Component, Focusable {
 					...field("Description", target.description || "—"),
 					...(target.update
 						? [th.fg("dim", "Version"), ...wrap(`${latest(target)}${th.fg("dim", " · ")}${th.fg("accent", "u")}${th.fg("muted", " to update")}`), ""]
+						: target.installed === false
+						? [th.fg("dim", target.version ? "Version" : "Install"), ...wrap(`${th.fg("muted", target.version)}${th.fg("dim", target.version ? " · " : "")}${th.fg("accent", "i")}${th.fg("muted", " to install")}`), ""]
 						: field("Version", target.version)),
 					...field("Enabled", target.enabled ?? ""), ...field("Installed", target.installed ? "Yes" : ""),
 					...field("Publisher", target.publisher ?? ""),

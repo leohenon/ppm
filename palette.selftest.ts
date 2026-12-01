@@ -75,8 +75,10 @@ async function selftest() {
 	ui.key("?", "d");
 	assert.match(ui.text(), /Details[^]*alpha[^]*Version\s+│\n│ 1\.0\.0 [^]*\/pkgs\/alpha/);
 	assert.doesNotMatch(ui.text(), /Update|→/, "nothing to update, nothing offered");
-	ui.key("u");
-	assert.deepEqual(ui.results, [], "u only updates from details when an update exists");
+	ui.key("u", "i");
+	assert.match(ui.text(), /Details[^]*alpha/);
+	assert.doesNotMatch(ui.text(), /to install/);
+	assert.deepEqual(ui.results, [], "u only updates from details when an update exists, and i only installs from discover");
 	ui.key(ESC, "/", ..."bravo", ESC);
 	assert.match(ui.text(), /› \[  Git\] bravo [^]*\/ bravo[^]*\?  1\/1/);
 	assert.doesNotMatch(ui.text(), /alpha|charlie/);
@@ -212,7 +214,13 @@ async function selftest() {
 	assert.match(ui.text(38), /\] bravo  ✓ installed\s+│/);
 	ui.key("k", "d");
 	assert.match(ui.text(), /Details[^]*bravo[^]*Installed\s+│\n│ Yes /);
+	assert.doesNotMatch(ui.text(), /to install/);
+	ui.key("i");
+	assert.match(ui.text(), /Details[^]*bravo/, "an installed package is not installed again");
 	ui.key(ESC, "j", "d");
+	assert.match(ui.text(), /Details[^]*pkg0[^]*Version\s+│\n│ 1\.0\.0 · i to install /);
+	ui.key("i");
+	assert.match(ui.text(), /Install [^]*pkg0[^]*Only install sources you trust/);
 
 	ui.key(ESC, ENTER);
 	assert.match(ui.text(), /Install [^]*pkg0[^]*1\.0\.0 · by ada · 1\.2K\/wk[^]*Only install sources you trust[^]*Enter\s+Install[^]*Esc\s+Cancel/);
@@ -297,7 +305,11 @@ async function selftest() {
 	assert.equal(gitSource("git@github.com:a/b"), "git:git@github.com:a/b");
 	for (const text of ["git:github.com/a/b", "https://github.com/a/b@v1", "ssh://git@github.com/a/b"]) assert.equal(gitSource(text), text);
 	for (const text of ["web access", "https://github.com", "git:", "https://github.com/a b", "npm:foo", "./path/x"]) assert.equal(gitSource(text), undefined, text);
-	ui = setup(undefined, undefined, async (query, from, signal) => query ? searchCatalog(query, from, signal) : catalog(query, from, signal));
+	ui = setup(undefined, undefined, async (query, from, signal) => {
+		if (!query) return catalog(query, from, signal);
+		const found = await searchCatalog(query, from, signal);
+		return { ...found, rows: found.rows.map((row) => ({ ...row, installed: false })) };
+	});
 	ui.key("2");
 	await wait();
 	assert.match(ui.text(), /\/ Search, or paste a git URL to install it/);
@@ -305,7 +317,9 @@ async function selftest() {
 	await wait(300);
 	assert.match(ui.text(), /› \[  Git\] git@github\.com:a\/b\s+│[^]*not from the catalog[^]*\?  1\/1 ╯/);
 	assert.doesNotMatch(ui.text(), /pkg0/);
-	ui.key(ENTER);
+	ui.key("d");
+	assert.match(ui.text(), /Details[^]*Install\s+│\n│ i to install /);
+	ui.key("i");
 	assert.match(ui.text(), /Install [^]*git@github\.com:a\/b\s+│\n│ git:git@github\.com:a\/b [^]*Only install sources you trust/);
 	ui.key(ENTER);
 	assert.deepEqual(ui.results, [{ action: "install", source: "git:git@github.com:a/b" }]);
@@ -345,7 +359,7 @@ async function selftest() {
 	assert.deepEqual(summary("\x1b[32mRemoved npm:x\x1b[39m\n"), { text: "Removed npm:x", changed: true });
 	assert.deepEqual(summary(""), { text: "", changed: true }, "an unrecognised result still reloads");
 
-	for (const keys of [[], ["/", "a"], ["?"], ["d"], [ENTER, "j"], [ENTER, "j", ENTER], ["u"], ["2"], ["2", "k", "d"], ["2", ENTER]]) {
+	for (const keys of [[], ["/", "a"], ["?"], ["d"], [ENTER, "j"], [ENTER, "j", ENTER], ["u"], ["2"], ["2", "k", "d"], ["2", "d"], ["2", "d", "i"], ["2", ENTER]]) {
 		for (const height of [4, 7, 9, 13, 30]) {
 			for (const width of [1, 5, 12, 30, 44, 100]) {
 				found = Promise.resolve([{ index: 0, latest: "2.0.0" }, { index: 1, latest: "commit 1a2b3c4" }]);

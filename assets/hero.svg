@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 385" width="800" height="385" role="img" aria-labelledby="title">
+  <title id="title">The /ppm command in Pi showing installed packages and available updates</title>
+  <style>
+    text { font-family: Menlo, Consolas, "Liberation Mono", monospace; font-size: 18px; fill: #eee; }
+    .muted { fill: #aaa; }
+    .dim { fill: #929292; }
+    .warning { fill: #edc988; }
+    .accent { fill: #ffc49d; }
+    .active { fill: #ffc49d; font-weight: 700; }
+  </style>
+  <rect x=".5" y=".5" width="799" height="384" rx="10" fill="#111" stroke="#303030"/>
+  <text x="24" y="32"><tspan class="active">pi</tspan><tspan class="dim"> › </tspan>/ppm</text>
+
+  <rect x="23.5" y="57.5" width="753" height="302" rx="5" fill="none" stroke="#363636"/>
+  <path fill="#111" d="M35 48h105v18H35z"/>
+  <text x="43" y="63">Packages</text>
+  <rect x="41" y="74" width="139" height="27" fill="#222"/>
+  <text y="94" class="muted"><tspan x="56" class="active">Manage</tspan><tspan> (7)</tspan><tspan x="209">Discover</tspan><tspan x="334" class="warning">↑ 2 updates available</tspan><tspan class="accent"> [u]</tspan></text>
+
+  <text x="57" y="128" class="muted" xml:space="preserve">[  npm] pi-web-access  <tspan class="dim">off</tspan></text>
+  <text x="57" y="151" xml:space="preserve"><tspan class="muted">[  npm]</tspan> pi-vim</text>
+  <text x="57" y="174" xml:space="preserve"><tspan class="muted">[  Git]</tspan> github.com/DietrichGebert/ponytail</text>
+  <text x="57" y="197" xml:space="preserve"><tspan class="muted">[  npm]</tspan> pi-interactive-shell</text>
+  <text x="57" y="220" xml:space="preserve"><tspan class="muted">[  npm]</tspan> pi-fff</text>
+  <text x="57" y="243" xml:space="preserve"><tspan class="warning">[  npm]</tspan> pi-skill-palette  <tspan class="warning">↑ update</tspan></text>
+  <rect x="29" y="249" width="742" height="24" fill="#222"/>
+  <text y="266" xml:space="preserve"><tspan x="35" class="accent">›</tspan><tspan x="57" class="warning">[  npm]</tspan> <tspan font-weight="700">pi-config-palette</tspan>  <tspan class="warning">↑ update</tspan></text>
+
+  <text x="35" y="299" class="dim"><tspan class="muted">/</tspan> Search</text>
+  <path d="M35 312.5h730" stroke="#363636"/>
+  <text x="35" y="339" class="muted">Toggle skills, extensions, tools, and MCP servers.</text>
+  <path fill="#111" d="M35 352h230v15H35zm650 0h80v15h-80z"/>
+  <rect x="35" y="348" width="55" height="24" fill="#222"/>
+  <text y="365" class="muted"><tspan x="46" class="active">All</tspan><tspan x="109">Local</tspan><tspan x="183">Git</tspan><tspan x="229">npm</tspan></text>
+  <text y="365" class="dim"><tspan x="694">?</tspan><tspan x="727">1/7</tspan></text>
+</svg>
