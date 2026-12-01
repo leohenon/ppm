@@ -105,16 +105,18 @@ async function selftest() {
 	assert.match(ui.text(), /Packages/);
 	assert.deepEqual(ui.results, [], "nothing to update, open or inspect");
 
-	ui = setup([pkg("alpha", "npm"), { ...pkg("bravo", "Git"), state: "off", enabled: "Extensions 0 of 1 · Skills 0 of 4" },
-		{ ...pkg("charlie", "Local"), state: "partly off", enabled: "Extensions 1 of 2", update: "2.0.0" }]);
-	assert.match(ui.text(), /\] bravo  off\s+│/);
-	assert.match(ui.text(), /\] charlie  partly off  ↑ update/);
+	ui = setup([pkg("alpha", "npm"), { ...pkg("bravo", "Git"), state: "off", enabled: "Extensions 0 of 1 · Skills 0 of 4", update: "2.0.0" },
+		{ ...pkg("charlie", "Local"), enabled: "Extensions 1 of 2" }]);
+	assert.match(ui.text(), /\] bravo  off  ↑ update/);
+	assert.match(ui.text(), /\] charlie\s+│/);
 	assert.match(ui.text(), /\] alpha\s+│/);
-	assert.match(ui.text(34), /\] charlie  ↑ update/, "narrow rows drop the state before the update marker");
-	ui.key("/", ..."partly", ESC);
-	assert.match(ui.text(), /› \[Local\] charlie[^]*\?  1\/1/);
+	assert.match(ui.text(32), /\] bravo  ↑ update/, "narrow rows drop the state before the update marker");
+	ui.key("/", ..."off", ESC);
+	assert.match(ui.text(), /› \[  Git\] bravo[^]*\?  1\/1/);
 	ui.key("d");
-	assert.match(ui.text(), /Enabled\s+│\n│ Extensions 1 of 2 /);
+	assert.match(ui.text(), /Enabled\s+│\n│ Extensions 0 of 1 · Skills 0 of 4 /);
+	ui.key(ESC, ESC, "k", "k", "d");
+	assert.match(ui.text(), /charlie[^]*Enabled\s+│\n│ Extensions 1 of 2 /);
 
 	const unsorted = [pkg("mike", "npm"), pkg("zulu", "Git"), pkg("alpha", "npm")];
 	let found = Promise.resolve([{ index: 1, latest: "commit 1a2b3c4" }]);

@@ -15,7 +15,7 @@ export interface PackageRow {
 	version: string;
 	path: string;
 	update?: string;
-	state?: "off" | "partly off";
+	state?: "off";
 	enabled?: string;
 	installed?: boolean;
 	publisher?: string;

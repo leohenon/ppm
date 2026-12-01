@@ -78,7 +78,7 @@ export default function (pi: ExtensionAPI) {
 							name: display(source.replace(/^(npm|git):/, "")), source: display(source), kind,
 							description: display(manifest.description),
 							version: display(manifest.version), path: display(pkg.installedPath),
-							state: !total || on === total ? undefined : on ? "partly off" : "off",
+							state: total && !on ? "off" : undefined,
 							enabled: counts.map(({ type, on, total }) => `${type[0].toUpperCase()}${type.slice(1)} ${on} of ${total}`).join(" · "),
 						} as PackageRow,
 					};
