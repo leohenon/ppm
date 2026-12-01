@@ -46,8 +46,8 @@ export default function (pi: ExtensionAPI) {
 		description: "Manage Pi packages",
 		async handler(_args, ctx) {
 			const { ui, cwd } = ctx;
-			if (!ctx.hasUI || !ctx.isIdle()) {
-				ui.notify("Open /ppm in an idle interactive session.", "warning");
+			if (!ctx.hasUI) {
+				ui.notify("Open /ppm in an interactive session.", "warning");
 				return;
 			}
 
@@ -189,7 +189,12 @@ export default function (pi: ExtensionAPI) {
 						warn = true;
 					}
 				}
-				if (done.changed) await ctx.reload();
+				if (done.changed) {
+					if (!ctx.isIdle()) ui.setStatus("ppm", "Reloading once Pi is idle…");
+					await ctx.waitForIdle();
+					ui.setStatus("ppm", undefined);
+					await ctx.reload();
+				}
 				if (done.text) ui.notify(done.text, warn ? "warning" : "info");
 			} catch (error) {
 				ui.notify(display(error instanceof Error ? error.message : String(error)), "error");
