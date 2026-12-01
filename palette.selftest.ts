@@ -241,13 +241,15 @@ async function selftest() {
 	assert.deepEqual(ui.searches.map(([, from]) => from), [0, 50, 100]);
 	assert.match(ui.text(), /› \[  npm\] pkg119 [^]*\?  120\/120/);
 
-	ui.key("/", ..."web");
+	ui.key("/", ..."web", ENTER, ENTER, "d");
 	assert.equal(ui.searches.length, 3);
+	assert.match(ui.text(), /Packages[^]*Searching…/);
+	assert.doesNotMatch(ui.text(), /pkg119/);
 	await wait(300);
 	assert.deepEqual(ui.searches.at(-1), ["web", 0]);
 	assert.equal(ui.searches.length, 4, "one request for three keystrokes");
 	assert.match(ui.text(), /Discover \(120\)[^]*› \[  npm\] found-web [^]*\/ web[^]*\?  1\/1 ╯/, "a search counts its own results");
-	ui.key(ESC, "1");
+	ui.key("1");
 	assert.match(ui.text(), /› \[  npm\] alpha[^]*\/ Search[^]*All\s+Local/);
 	ui.key("l");
 	assert.match(ui.text(), /found-web[^]*\/ web/);
@@ -289,7 +291,7 @@ async function selftest() {
 	await wait();
 	assert.match(ui.text(), /npm search failed \(503\)[^]*› \[  npm\] pkg49 /);
 	const sent = ui.searches.length;
-	ui.key("j", "k", "j", "k");
+	ui.key("1", "2", "j", "k", "j", "k");
 	await wait();
 	assert.equal(ui.searches.length, sent, "a failed page load is not retried on every key press");
 	fail = false;
@@ -301,6 +303,14 @@ async function selftest() {
 	assert.equal(ui.searches.length, sent + 1, "it is retried once the pause is over");
 	assert.match(ui.text(), /\?  50\/120 ╯/);
 	assert.doesNotMatch(ui.text(), /npm search failed/);
+
+	fail = true;
+	ui.key("/", "x", ENTER);
+	await wait(300);
+	ui.key(ENTER, "d");
+	assert.match(ui.text(), /Packages[^]*Search failed/);
+	assert.doesNotMatch(ui.text(), /pkg49/);
+	assert.deepEqual(ui.results, []);
 
 	assert.equal(gitSource("git@github.com:a/b"), "git:git@github.com:a/b");
 	for (const text of ["git:github.com/a/b", "https://github.com/a/b@v1", "ssh://git@github.com/a/b"]) assert.equal(gitSource(text), text);

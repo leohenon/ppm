@@ -2,40 +2,27 @@
 
 [![npm](https://img.shields.io/npm/v/pi-ppm?style=flat-square&logo=npm&logoColor=white&label=npm&color=8f561f)](https://www.npmjs.com/package/pi-ppm)
 
-A very minimal Pi Package Manager UI
+![The /ppm palette in Pi, showing installed packages and available updates](assets/hero.svg)
 
-`pi install`, `pi update`, `pi remove` and the Pi Package Catalog in one command: `/ppm`.
-
-![hero](assets/hero.svg)
+Browse, install, update, and remove Pi packages without leaving your session.
 
 ## Install
 
-Requires Pi `1.5.2+`.
+Requires Pi `1.5.2+` on your `PATH`.
 
 ```sh
 pi install npm:pi-ppm
 ```
 
-Then `/reload` in Pi and run `/ppm`.
+In Pi, run `/reload`, then `/ppm`. Press `?` for keys.
 
-## How changes apply
+## Manage and Discover
 
-Pi's own package commands do the work, so your settings stay exactly what `pi install` would write. ppm runs them through the `pi` command, so `pi` must be on your `PATH`. Pi reloads automatically once it's idle.
+- **Manage:** See installed packages and background update checks. `off` means Pi loads nothing from the package (change this with `pi config`); `missing` means its files aren’t on disk.
+- **Discover:** Search npm packages tagged `pi-package`, or paste a Git repository URL to install from Git. Pi doesn’t verify that the repository is a Pi package. Only install from sources you trust.
 
-## Manage
-
-Your installed packages, with an update check in the background each time it opens.
-
-`off` means Pi loads nothing from the package. Change that with `pi config`.
-
-`missing` means the package is in your settings but its files are not on disk.
-
-## Discover
-
-Searches the Pi package catalog: every npm package tagged `pi-package`.
-
-To install from git, paste the repository into the search: `https://github.com/owner/repo`, `git:host/owner/repo`, `git@host:owner/repo`, or `ssh://…`. Pi installs any repository, **Pi package or not**.
+ppm uses Pi’s own package commands. After a change, Pi reloads once idle.
 
 ## Related
 
-Use `/ppm` to get packages, combined with `/config-palette` from [pi-config-palette](https://github.com/leohenon/pi-config-palette) to choose what each one loads
+- [pi-config-palette](https://github.com/leohenon/pi-config-palette) (`/config-palette`): Choose which skills, extensions, tools, and MCP servers Pi loads.

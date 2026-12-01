@@ -120,6 +120,12 @@ export class PackagePalette implements Component, Focusable {
 		this.request?.abort();
 		const request = this.request = new AbortController();
 		const view = this.views.Discover;
+		if (!more) {
+			view.rows = [];
+			view.selected = view.start = 0;
+			this.next = undefined;
+			this.loaded = false;
+		}
 		this.searching = true;
 		this.searchError = "";
 		this.timer = setTimeout(async () => {
@@ -131,11 +137,9 @@ export class PackagePalette implements Component, Focusable {
 				this.next = found.next;
 				this.loaded = true;
 				this.retryAt = 0;
-				if (!more) view.selected = view.start = 0;
 			} catch (error) {
 				if (request !== this.request) return;
 				this.searchError = error instanceof Error ? error.message : String(error);
-				this.loaded = false;
 				this.retryAt = Date.now() + 10_000;
 			}
 			this.searching = false;
