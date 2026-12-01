@@ -1,0 +1,31 @@
+{
+  "name": "pi-ppm",
+  "version": "0.1.0",
+  "license": "MIT",
+  "files": [
+    "catalog.ts",
+    "palette.ts",
+    "ppm.ts"
+  ],
+  "description": "A minimal package manager for Pi: browse, install, update, and uninstall packages without leaving your session.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leohenon/pi-ppm.git"
+  },
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "extensions": [
+      "./ppm.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": ">=1.5.2",
+    "@earendil-works/pi-tui": ">=1.5.2"
+  }
+}
