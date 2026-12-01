@@ -15,7 +15,7 @@ export interface PackageRow {
 	version: string;
 	path: string;
 	update?: string;
-	state?: "off";
+	state?: "off" | "missing";
 	enabled?: string;
 	installed?: boolean;
 	publisher?: string;
@@ -406,9 +406,9 @@ export class PackagePalette implements Component, Focusable {
 			};
 			const mark = take(entry.update && "↑ update");
 			const have = take(entry.installed && "✓ installed");
-			const hint = th.fg("dim", take(entry.state)) + th.fg("success", have) + th.fg("dim", take(entry.downloads)) + th.fg("warning", mark);
+			const hint = th.fg(entry.state === "missing" ? "error" : "dim", take(entry.state)) + th.fg("success", have) + th.fg("dim", take(entry.downloads)) + th.fg("warning", mark);
 			const name = truncateToWidth(entry.name, Math.max(0, nameWidth - visibleWidth(hint)), "…");
-			lines.push(row(leading + th.style(name, { fg: entry.state === "off" ? "muted" : "text", bold: active }) + hint, active));
+			lines.push(row(leading + th.style(name, { fg: entry.state ? "muted" : "text", bold: active }) + hint, active));
 		}
 
 		if (showSearch) {

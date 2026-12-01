@@ -118,6 +118,12 @@ async function selftest() {
 	ui.key(ESC, ESC, "k", "k", "d");
 	assert.match(ui.text(), /charlie[^]*Enabled\s+│\n│ Extensions 1 of 2 /);
 
+	ui = setup([pkg("alpha", "npm"), { ...pkg("bravo", "npm"), state: "missing", path: "" }]);
+	assert.match(ui.text(), /\] bravo  missing\s+│/);
+	assert.match(ui.text(), /\] alpha\s+│/);
+	ui.key("/", ..."missing", ESC, "d");
+	assert.match(ui.text(), /Details[^]*bravo[^]*Installed at\s+│\n│ Not installed /);
+
 	const unsorted = [pkg("mike", "npm"), pkg("zulu", "Git"), pkg("alpha", "npm")];
 	let found = Promise.resolve([{ index: 1, latest: "commit 1a2b3c4" }]);
 	ui = setup(unsorted, found);
