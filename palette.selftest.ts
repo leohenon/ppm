@@ -302,17 +302,19 @@ async function selftest() {
 	ui.key(ENTER);
 	assert.deepEqual(ui.results, [{ action: "install", source: "git:git@github.com:a/b" }]);
 
-	const good = { package: { name: "@scope/good", version: "1.2.3", description: "Fine\x1b[31m\nprint", keywords: ["pi-package", "Subagent"], date: "2026-01-02T03:04:05Z", publisher: { username: "ada" }, links: { repository: "git+https://example.com/r.git", npm: "https://npm.example/good" } }, downloads: { weekly: 783107 } };
+	const good = { package: { name: "@scope/good", version: "1.2.3", description: "Fine\x1b[31m\nprint", keywords: ["pi-package", "Subagent"], date: "2026-01-02T03:04:05Z", publisher: { username: "GitHub Actions" }, maintainers: [{ username: "Grace" }, null], links: { repository: "git+https://example.com/hopper/tools.git", npm: "https://npm.example/good" } }, downloads: { weekly: 783107 } };
 	const body = { total: 9, objects: [good, { package: { name: "--registry=evil" } }, { package: { name: "Has Space" } }, { package: {} }, null] };
 	const row = {
 		name: "@scope/good", source: "npm:@scope/good", kind: "npm", path: "", description: "Fine print", version: "1.2.3",
-		publisher: "ada", downloads: "783.1K/wk", published: "2026-01-02", link: "https://example.com/r.git",
+		publisher: "GitHub Actions", downloads: "783.1K/wk", published: "2026-01-02", link: "https://example.com/hopper/tools.git",
 	};
 	assert.deepEqual(parseCatalog(body), { rows: [row], total: 9 });
 	assert.deepEqual(parseCatalog("nonsense"), { rows: [] });
 	assert.deepEqual(parseCatalog(body, 0, "zzz"), { rows: [] });
 	assert.deepEqual(parseCatalog(body, 0, "zzz SUBAGENTS"), { rows: [row] });
 	assert.deepEqual(parseCatalog(body, 0, "print"), { rows: [row] });
+	for (const found of ["grace", "hopper", "hopper/tools"]) assert.deepEqual(parseCatalog(body, 0, found), { rows: [row] }, found);
+	for (const hidden of ["example", "https", "git", "actions"]) assert.deepEqual(parseCatalog(body, 0, hidden), { rows: [] }, hidden);
 	const page = { total: 500, objects: Array.from({ length: 250 }, () => good) };
 	assert.equal(parseCatalog(page, 100).next, 350);
 	assert.equal(parseCatalog(page, 100, "fine").next, 350);

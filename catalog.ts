@@ -15,7 +15,9 @@ export function parseCatalog(body: any, from = 0, query = ""): { total?: number;
 	const rows = objects.flatMap((object): PackageRow[] => {
 		const pkg = object?.package;
 		if (typeof pkg?.name !== "string" || !NPM_NAME.test(pkg.name)) return [];
-		const text = `${pkg.name} ${display(pkg.description)} ${Array.isArray(pkg.keywords) ? pkg.keywords.join(" ") : ""}`.toLowerCase();
+		const maintainers = Array.isArray(pkg.maintainers) ? pkg.maintainers.map((maintainer: any) => display(maintainer?.username)).join(" ") : "";
+		const repository = display(pkg.links?.repository).replace(/^[^:]+:\/\/[^/]+\//, "").replace(/\.git$/, "");
+		const text = `${pkg.name} ${display(pkg.description)} ${Array.isArray(pkg.keywords) ? pkg.keywords.join(" ") : ""} ${maintainers} ${repository}`.toLowerCase();
 		if (words.length && !words.some((word) => text.includes(word))) return [];
 		const weekly = object.downloads?.weekly;
 		return [{
