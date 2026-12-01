@@ -1,12 +1,12 @@
 # ppm
 
+[![npm](https://img.shields.io/npm/v/pi-ppm?style=flat-square&logo=npm&logoColor=white&label=npm&color=8f561f)](https://www.npmjs.com/package/pi-ppm)
+
 A very minimal Pi Package Manager UI
 
 `pi install`, `pi update`, `pi remove` and the Pi Package Catalog in one command: `/ppm`.
 
 ![hero](assets/hero.svg)
-
-Browse the catalog, then install, update, and uninstall your Pi packages without leaving your session.
 
 ## Install
 
