@@ -268,6 +268,24 @@ async function selftest() {
 	await wait();
 	assert.match(ui.text(), /Discover \(120\)[^]*pkg0/);
 
+	fail = true;
+	ui.key("g");
+	await wait();
+	assert.match(ui.text(), /npm search failed \(503\)[^]*› \[  npm\] pkg49 /);
+	const sent = ui.searches.length;
+	ui.key("j", "k", "j", "k");
+	await wait();
+	assert.equal(ui.searches.length, sent, "a failed page load is not retried on every key press");
+	fail = false;
+	const now = Date.now;
+	Date.now = () => now() + 10_000;
+	ui.key("j", "k");
+	Date.now = now;
+	await wait();
+	assert.equal(ui.searches.length, sent + 1, "it is retried once the pause is over");
+	assert.match(ui.text(), /\?  50\/120 ╯/);
+	assert.doesNotMatch(ui.text(), /npm search failed/);
+
 	assert.equal(gitSource("git@github.com:a/b"), "git:git@github.com:a/b");
 	for (const text of ["git:github.com/a/b", "https://github.com/a/b@v1", "ssh://git@github.com/a/b"]) assert.equal(gitSource(text), text);
 	for (const text of ["web access", "https://github.com", "git:", "https://github.com/a b", "npm:foo", "./path/x"]) assert.equal(gitSource(text), undefined, text);
@@ -295,9 +313,10 @@ async function selftest() {
 	assert.deepEqual(parseCatalog(body, 0, "zzz"), { rows: [] });
 	assert.deepEqual(parseCatalog(body, 0, "zzz SUBAGENTS"), { rows: [row] });
 	assert.deepEqual(parseCatalog(body, 0, "print"), { rows: [row] });
-	const page = { total: 500, objects: Array.from({ length: 50 }, () => good) };
-	assert.equal(parseCatalog(page, 100).next, 150);
-	assert.equal(parseCatalog(page, 100, "fine").next, 150);
+	const page = { total: 500, objects: Array.from({ length: 250 }, () => good) };
+	assert.equal(parseCatalog(page, 100).next, 350);
+	assert.equal(parseCatalog(page, 100, "fine").next, 350);
+	assert.equal(parseCatalog({ total: 500, objects: Array.from({ length: 249 }, () => good) }, 100).next, undefined);
 	assert.equal(parseCatalog(page, 100, "zzz").next, undefined);
 
 	assert.deepEqual([...installedNames([

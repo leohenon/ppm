@@ -61,6 +61,7 @@ export class PackagePalette implements Component, Focusable {
 	private searchError = "";
 	private request: AbortController | undefined;
 	private timer: ReturnType<typeof setTimeout> | undefined;
+	private retryAt = 0;
 
 	constructor(
 		private readonly rows: PackageRow[],
@@ -129,11 +130,13 @@ export class PackagePalette implements Component, Focusable {
 				this.total = found.total ?? this.total;
 				this.next = found.next;
 				this.loaded = true;
+				this.retryAt = 0;
 				if (!more) view.selected = view.start = 0;
 			} catch (error) {
 				if (request !== this.request) return;
 				this.searchError = error instanceof Error ? error.message : String(error);
 				this.loaded = false;
+				this.retryAt = Date.now() + 10_000;
 			}
 			this.searching = false;
 			this.host.requestRender();
@@ -242,7 +245,7 @@ export class PackagePalette implements Component, Focusable {
 			this.mode = "search";
 		} else return;
 
-		if (!manage && this.mode === "list" && !this.searching && this.next !== undefined && view.selected >= view.rows.length - 10) {
+		if (!manage && this.mode === "list" && !this.searching && this.next !== undefined && view.selected >= view.rows.length - 10 && Date.now() >= this.retryAt) {
 			this.lookup(0, true);
 		}
 

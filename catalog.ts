@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 import type { PackageRow } from "./palette.ts";
 
-const PAGE = 50;
+const PAGE = 250;
 const NPM_NAME = /^(@[a-z0-9~][a-z0-9._~-]*\/)?[a-z0-9~][a-z0-9._~-]*$/;
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
